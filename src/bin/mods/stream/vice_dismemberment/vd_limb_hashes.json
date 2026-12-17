@@ -1,0 +1,9 @@
+{
+  "schema": "vice_dismemberment.vfs_hashes.v1",
+  "note": "MurmurHash3-x64-128 low 64-bit archetype hashes for optional RAGE 9 VFS stump caps.",
+  "archetypes": {
+    "vd_stump_cap_neck": "0x64F0828079B91CAD",
+    "vd_stump_cap_arm": "0xE77B2D267CE4B564",
+    "vd_stump_cap_leg": "0x073D89CD4874184E"
+  }
+}

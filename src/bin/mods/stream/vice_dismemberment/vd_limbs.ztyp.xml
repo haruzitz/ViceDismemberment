@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CMapTypes>
+  <extensions />
+  <archetypes>
+    <Item type="CBaseArchetypeDef">
+      <name>vd_stump_cap_neck</name>
+      <hash64>0x64F0828079B91CAD</hash64>
+      <lodDist value="45.0" />
+      <flags value="32" />
+      <physicsDictionary>vd_stump_cap_neck</physicsDictionary>
+      <drawableDictionary>vd_stump_cap_neck</drawableDictionary>
+      <textureDictionary>vd_stump_caps</textureDictionary>
+    </Item>
+    <Item type="CBaseArchetypeDef">
+      <name>vd_stump_cap_arm</name>
+      <hash64>0xE77B2D267CE4B564</hash64>
+      <lodDist value="45.0" />
+      <flags value="32" />
+      <physicsDictionary>vd_stump_cap_arm</physicsDictionary>
+      <drawableDictionary>vd_stump_cap_arm</drawableDictionary>
+      <textureDictionary>vd_stump_caps</textureDictionary>
+    </Item>
+    <Item type="CBaseArchetypeDef">
+      <name>vd_stump_cap_leg</name>
+      <hash64>0x073D89CD4874184E</hash64>
+      <lodDist value="45.0" />
+      <flags value="32" />
+      <physicsDictionary>vd_stump_cap_leg</physicsDictionary>
+      <drawableDictionary>vd_stump_cap_leg</drawableDictionary>
+      <textureDictionary>vd_stump_caps</textureDictionary>
+    </Item>
+  </archetypes>
+</CMapTypes>

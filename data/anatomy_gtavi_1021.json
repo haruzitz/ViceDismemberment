@@ -1,0 +1,859 @@
+{
+  "schema": "vice_dismemberment.anatomy.v1",
+  "target_game": "Grand Theft Auto VI (Xbox Series)",
+  "target_build": "1.0.2.1",
+  "pe_coff_timestamp": "0x6AF783D4",
+  "pe_image_size": 184995840,
+  "verified_rvas": {
+    "g_DismembermentMgr": "0x0AB56D88",
+    "g_DismembermentTablePtr": "0x0AB567E0",
+    "g_DismembermentTableCount": "0x0AB567E8",
+    "g_PedPool": "0x0ABB6918",
+    "DismemberReqCtor": "0x01BFC6F0",
+    "DismemberSetBit": "0x01B77B50",
+    "DismembermentExecute": "0x033A8E00",
+    "MapLimbBit": "0x033A8D40",
+    "DismemberLimbAlt": "0x033A9730",
+    "DismemberLimbMain": "0x033A9B50",
+    "LookupDismemberInfo": "0x00997150",
+    "ExplodePedHead": "0x04BE85F0",
+    "ResolvePedBoundId": "0x0016A100",
+    "GetEntitySkeleton": "0x04E258A0",
+    "GetBoneIdxFromTag": "0x000746E0",
+    "GetEntityBonePos": "0x00AAA700",
+    "crSkeleton_Update": "0x04DA4DB0",
+    "crSkeleton_PoseAndUpdateFused": "0x04DA5740",
+    "crSkeleton_GetGlobalMtx": "0x04FB4F10",
+    "ComputeUnremappedBoneObj": "0x04DA5AE0",
+    "script_tick": "0x03DE2550",
+    "EntityToRef16": "0x002A6520",
+    "HandleToEntity": "0x05310CD0",
+    "RequestOutfitCollection": "0x03E8F4A0",
+    "CopyAppearanceToOutfitCollection": "0x03EB83C0",
+    "CopyPedOutfitToCollection": "0x03EB82B0",
+    "ReleaseOutfitCollection": "0x03E8EE50",
+    "CreatePedOutfit": "0x02145CF0",
+    "ClonePedAsync": "0x04BEDDE0",
+    "ClonePedAltAsync": "0x04BEDF60",
+    "EngineClonePed": "0x05C4F370"
+  },
+  "crskeleton_layout": {
+    "m_Buffer": "0x000",
+    "m_ParentMtx": "0x008",
+    "m_NumSkelDatas": "0x014",
+    "m_SkelDatas": "0x018",
+    "m_PrimaryBoneCount": "0x1D0",
+    "m_TotalBoneCount": "0x1D4",
+    "m_LodBoneCount": "0x1D8",
+    "buffer_transform_stride": 48,
+    "buffer_transform_encoding": "TRS_3x16 (quat xyzw @ +0x00, pos xyz1 @ +0x10, scale xyzw @ +0x20)",
+    "buffer_obj_transforms_offset_expr": "N_lod * 48 + 0x30",
+    "buffer_remap_table_offset_expr": "N_lod * 96 + 0x30",
+    "buffer_parent_table_offset_expr": "N_lod * 96 + 0x30 + N_all * 2"
+  },
+  "dismemberment_zones": [
+    {
+      "bit": 0,
+      "id": "head_explode",
+      "region": "head",
+      "side": "center",
+      "root_bone": "SKEL_Head",
+      "parent_cut_bone": "SKEL_Neck_1",
+      "prop_model": "vd_limb_head",
+      "block_hash": null,
+      "mass_kg": 4.8,
+      "ejection_speed": 4.5,
+      "parent_bit": null,
+      "note": "Cranial explosion / full head decapitation",
+      "root_bone_tag": "0x34C53E77",
+      "parent_cut_bone_tag": "0x912C4DB2",
+      "prop_model_mm3_64": "0xBBFDDE44763E4E20"
+    },
+    {
+      "bit": 1,
+      "id": "head_decap",
+      "region": "head",
+      "side": "center",
+      "root_bone": "SKEL_Head",
+      "parent_cut_bone": "SKEL_Neck_1",
+      "prop_model": "vd_limb_head",
+      "block_hash": null,
+      "mass_kg": 4.8,
+      "ejection_speed": 3.8,
+      "parent_bit": null,
+      "note": "Clean neck decapitation",
+      "root_bone_tag": "0x34C53E77",
+      "parent_cut_bone_tag": "0x912C4DB2",
+      "prop_model_mm3_64": "0xBBFDDE44763E4E20"
+    },
+    {
+      "bit": 2,
+      "id": "reserved_neck",
+      "region": "head",
+      "side": "center",
+      "root_bone": "SKEL_Neck_1",
+      "parent_cut_bone": "SKEL_Spine3",
+      "prop_model": "vd_limb_head",
+      "block_hash": null,
+      "mass_kg": 5.0,
+      "ejection_speed": 3.2,
+      "parent_bit": null,
+      "note": "Reserved / skipped in 0x063FA6C0 checks (bit <= 1 branch vs >= 3)",
+      "root_bone_tag": "0x912C4DB2",
+      "parent_cut_bone_tag": "0x2B3FA955",
+      "prop_model_mm3_64": "0xBBFDDE44763E4E20"
+    },
+    {
+      "bit": 3,
+      "id": "l_hand",
+      "region": "left_arm",
+      "side": "left",
+      "root_bone": "SKEL_L_Hand",
+      "parent_cut_bone": "SKEL_L_Forearm",
+      "prop_model": "vd_limb_l_hand",
+      "block_hash": "0xA723F973",
+      "mass_kg": 0.6,
+      "ejection_speed": 4.2,
+      "parent_bit": 4,
+      "note": "Left wrist / hand",
+      "root_bone_tag": "0xA49BBD43",
+      "parent_cut_bone_tag": "0x052EA8FA",
+      "prop_model_mm3_64": "0x6EFC6FFCE76C9754"
+    },
+    {
+      "bit": 4,
+      "id": "l_forearm",
+      "region": "left_arm",
+      "side": "left",
+      "root_bone": "SKEL_L_Forearm",
+      "parent_cut_bone": "SKEL_L_UpperArm",
+      "prop_model": "vd_limb_l_forearm",
+      "block_hash": "0xE44451CC",
+      "mass_kg": 1.8,
+      "ejection_speed": 3.6,
+      "parent_bit": 5,
+      "note": "Left elbow / forearm + hand",
+      "root_bone_tag": "0x052EA8FA",
+      "parent_cut_bone_tag": "0x3363E579",
+      "prop_model_mm3_64": "0x1C8BEF940A1BCECF"
+    },
+    {
+      "bit": 5,
+      "id": "l_upperarm",
+      "region": "left_arm",
+      "side": "left",
+      "root_bone": "SKEL_L_UpperArm",
+      "parent_cut_bone": "SKEL_L_Clavicle",
+      "prop_model": "vd_limb_l_upperarm",
+      "block_hash": "0xE44451CC",
+      "mass_kg": 3.5,
+      "ejection_speed": 3.0,
+      "parent_bit": null,
+      "note": "Left shoulder / full left arm",
+      "root_bone_tag": "0x3363E579",
+      "parent_cut_bone_tag": "0xFB61FBB5",
+      "prop_model_mm3_64": "0x75AE17EAFDB33B65"
+    },
+    {
+      "bit": 6,
+      "id": "r_hand",
+      "region": "right_arm",
+      "side": "right",
+      "root_bone": "SKEL_R_Hand",
+      "parent_cut_bone": "SKEL_R_Forearm",
+      "prop_model": "vd_limb_r_hand",
+      "block_hash": "0x2C577F37",
+      "mass_kg": 0.6,
+      "ejection_speed": 4.2,
+      "parent_bit": 7,
+      "note": "Right wrist / hand",
+      "root_bone_tag": "0xB35ABA83",
+      "parent_cut_bone_tag": "0xB409B89D",
+      "prop_model_mm3_64": "0x9C52827C3D783323"
+    },
+    {
+      "bit": 7,
+      "id": "r_forearm",
+      "region": "right_arm",
+      "side": "right",
+      "root_bone": "SKEL_R_Forearm",
+      "parent_cut_bone": "SKEL_R_UpperArm",
+      "prop_model": "vd_limb_r_forearm",
+      "block_hash": "0xEE21E2CB",
+      "mass_kg": 1.8,
+      "ejection_speed": 3.6,
+      "parent_bit": 8,
+      "note": "Right elbow / forearm + hand",
+      "root_bone_tag": "0xB409B89D",
+      "parent_cut_bone_tag": "0x0295D8F8",
+      "prop_model_mm3_64": "0xA71697569D8C3A6F"
+    },
+    {
+      "bit": 8,
+      "id": "r_upperarm",
+      "region": "right_arm",
+      "side": "right",
+      "root_bone": "SKEL_R_UpperArm",
+      "parent_cut_bone": "SKEL_R_Clavicle",
+      "prop_model": "vd_limb_r_upperarm",
+      "block_hash": "0xEE21E2CB",
+      "mass_kg": 3.5,
+      "ejection_speed": 3.0,
+      "parent_bit": null,
+      "note": "Right shoulder / full right arm",
+      "root_bone_tag": "0x0295D8F8",
+      "parent_cut_bone_tag": "0xB13045DC",
+      "prop_model_mm3_64": "0x04C57CB5544B3052"
+    },
+    {
+      "bit": 9,
+      "id": "l_foot",
+      "region": "left_leg",
+      "side": "left",
+      "root_bone": "SKEL_L_Foot",
+      "parent_cut_bone": "SKEL_L_Calf",
+      "prop_model": "vd_limb_l_foot",
+      "block_hash": "0x32D893FF",
+      "mass_kg": 1.1,
+      "ejection_speed": 3.9,
+      "parent_bit": 10,
+      "note": "Left ankle / foot",
+      "root_bone_tag": "0x3EC3BB37",
+      "parent_cut_bone_tag": "0xAF6F89C0",
+      "prop_model_mm3_64": "0x4D403D52D402EAE6"
+    },
+    {
+      "bit": 10,
+      "id": "l_calf",
+      "region": "left_leg",
+      "side": "left",
+      "root_bone": "SKEL_L_Calf",
+      "parent_cut_bone": "SKEL_L_Thigh",
+      "prop_model": "vd_limb_l_calf",
+      "block_hash": "0x4D88DE50",
+      "mass_kg": 3.8,
+      "ejection_speed": 3.1,
+      "parent_bit": 11,
+      "note": "Left knee / shin + foot",
+      "root_bone_tag": "0xAF6F89C0",
+      "parent_cut_bone_tag": "0x3314F242",
+      "prop_model_mm3_64": "0x6C86F1B202E360FC"
+    },
+    {
+      "bit": 11,
+      "id": "l_thigh",
+      "region": "left_leg",
+      "side": "left",
+      "root_bone": "SKEL_L_Thigh",
+      "parent_cut_bone": "SKEL_Pelvis",
+      "prop_model": "vd_limb_l_thigh",
+      "block_hash": "0x4D88DE50",
+      "mass_kg": 9.5,
+      "ejection_speed": 2.4,
+      "parent_bit": null,
+      "note": "Left hip / full left leg",
+      "root_bone_tag": "0x3314F242",
+      "parent_cut_bone_tag": "0x8133DE19",
+      "prop_model_mm3_64": "0x26A8F5AA534A627E"
+    },
+    {
+      "bit": 12,
+      "id": "r_foot",
+      "region": "right_leg",
+      "side": "right",
+      "root_bone": "SKEL_R_Foot",
+      "parent_cut_bone": "SKEL_R_Calf",
+      "prop_model": "vd_limb_r_foot",
+      "block_hash": "0x2398C46E",
+      "mass_kg": 1.1,
+      "ejection_speed": 3.9,
+      "parent_bit": 13,
+      "note": "Right ankle / foot",
+      "root_bone_tag": "0xAFCE3373",
+      "parent_cut_bone_tag": "0xD1BD2D01",
+      "prop_model_mm3_64": "0xAA1721B2069618CA"
+    },
+    {
+      "bit": 13,
+      "id": "r_calf",
+      "region": "right_leg",
+      "side": "right",
+      "root_bone": "SKEL_R_Calf",
+      "parent_cut_bone": "SKEL_R_Thigh",
+      "prop_model": "vd_limb_r_calf",
+      "block_hash": "0x5B065133",
+      "mass_kg": 3.8,
+      "ejection_speed": 3.1,
+      "parent_bit": 14,
+      "note": "Right knee / shin + foot",
+      "root_bone_tag": "0xD1BD2D01",
+      "parent_cut_bone_tag": "0x364E7F26",
+      "prop_model_mm3_64": "0x24872640E740EB09"
+    },
+    {
+      "bit": 14,
+      "id": "r_thigh",
+      "region": "right_leg",
+      "side": "right",
+      "root_bone": "SKEL_R_Thigh",
+      "parent_cut_bone": "SKEL_Pelvis",
+      "prop_model": "vd_limb_r_thigh",
+      "block_hash": "0x5B065133",
+      "mass_kg": 9.5,
+      "ejection_speed": 2.4,
+      "parent_bit": null,
+      "note": "Right hip / full right leg",
+      "root_bone_tag": "0x364E7F26",
+      "parent_cut_bone_tag": "0x8133DE19",
+      "prop_model_mm3_64": "0xE378D344384F8476"
+    },
+    {
+      "bit": 15,
+      "id": "l_arm_distal_sub0",
+      "region": "left_arm",
+      "side": "left",
+      "root_bone": "SKEL_L_Hand",
+      "parent_cut_bone": "SKEL_L_Forearm",
+      "prop_model": "vd_limb_l_hand",
+      "block_hash": "0xE44451CC",
+      "mass_kg": 0.4,
+      "ejection_speed": 4.2,
+      "parent_bit": 3,
+      "note": "Left arm distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0xA49BBD43",
+      "parent_cut_bone_tag": "0x052EA8FA",
+      "prop_model_mm3_64": "0x6EFC6FFCE76C9754"
+    },
+    {
+      "bit": 16,
+      "id": "l_arm_distal_sub1",
+      "region": "left_arm",
+      "side": "left",
+      "root_bone": "SKEL_L_Hand",
+      "parent_cut_bone": "SKEL_L_Forearm",
+      "prop_model": "vd_limb_l_hand",
+      "block_hash": "0xE44451CC",
+      "mass_kg": 0.4,
+      "ejection_speed": 4.2,
+      "parent_bit": 3,
+      "note": "Left arm distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0xA49BBD43",
+      "parent_cut_bone_tag": "0x052EA8FA",
+      "prop_model_mm3_64": "0x6EFC6FFCE76C9754"
+    },
+    {
+      "bit": 17,
+      "id": "r_arm_distal_sub0",
+      "region": "right_arm",
+      "side": "right",
+      "root_bone": "SKEL_R_Hand",
+      "parent_cut_bone": "SKEL_R_Forearm",
+      "prop_model": "vd_limb_r_hand",
+      "block_hash": "0xEE21E2CB",
+      "mass_kg": 0.4,
+      "ejection_speed": 4.2,
+      "parent_bit": 6,
+      "note": "Right arm distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0xB35ABA83",
+      "parent_cut_bone_tag": "0xB409B89D",
+      "prop_model_mm3_64": "0x9C52827C3D783323"
+    },
+    {
+      "bit": 18,
+      "id": "r_arm_distal_sub1",
+      "region": "right_arm",
+      "side": "right",
+      "root_bone": "SKEL_R_Hand",
+      "parent_cut_bone": "SKEL_R_Forearm",
+      "prop_model": "vd_limb_r_hand",
+      "block_hash": "0xEE21E2CB",
+      "mass_kg": 0.4,
+      "ejection_speed": 4.2,
+      "parent_bit": 6,
+      "note": "Right arm distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0xB35ABA83",
+      "parent_cut_bone_tag": "0xB409B89D",
+      "prop_model_mm3_64": "0x9C52827C3D783323"
+    },
+    {
+      "bit": 19,
+      "id": "l_leg_distal_sub0",
+      "region": "left_leg",
+      "side": "left",
+      "root_bone": "SKEL_L_Foot",
+      "parent_cut_bone": "SKEL_L_Calf",
+      "prop_model": "vd_limb_l_foot",
+      "block_hash": "0x4D88DE50",
+      "mass_kg": 0.8,
+      "ejection_speed": 3.8,
+      "parent_bit": 9,
+      "note": "Left leg distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0x3EC3BB37",
+      "parent_cut_bone_tag": "0xAF6F89C0",
+      "prop_model_mm3_64": "0x4D403D52D402EAE6"
+    },
+    {
+      "bit": 20,
+      "id": "l_leg_distal_sub1",
+      "region": "left_leg",
+      "side": "left",
+      "root_bone": "SKEL_L_Foot",
+      "parent_cut_bone": "SKEL_L_Calf",
+      "prop_model": "vd_limb_l_foot",
+      "block_hash": "0x4D88DE50",
+      "mass_kg": 0.8,
+      "ejection_speed": 3.8,
+      "parent_bit": 9,
+      "note": "Left leg distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0x3EC3BB37",
+      "parent_cut_bone_tag": "0xAF6F89C0",
+      "prop_model_mm3_64": "0x4D403D52D402EAE6"
+    },
+    {
+      "bit": 21,
+      "id": "r_leg_distal_sub0",
+      "region": "right_leg",
+      "side": "right",
+      "root_bone": "SKEL_R_Foot",
+      "parent_cut_bone": "SKEL_R_Calf",
+      "prop_model": "vd_limb_r_foot",
+      "block_hash": "0x5B065133",
+      "mass_kg": 0.8,
+      "ejection_speed": 3.8,
+      "parent_bit": 12,
+      "note": "Right leg distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0xAFCE3373",
+      "parent_cut_bone_tag": "0xD1BD2D01",
+      "prop_model_mm3_64": "0xAA1721B2069618CA"
+    },
+    {
+      "bit": 22,
+      "id": "r_leg_distal_sub1",
+      "region": "right_leg",
+      "side": "right",
+      "root_bone": "SKEL_R_Foot",
+      "parent_cut_bone": "SKEL_R_Calf",
+      "prop_model": "vd_limb_r_foot",
+      "block_hash": "0x5B065133",
+      "mass_kg": 0.8,
+      "ejection_speed": 3.8,
+      "parent_bit": 12,
+      "note": "Right leg distal sub-zone (bit >= 0xF path)",
+      "root_bone_tag": "0xAFCE3373",
+      "parent_cut_bone_tag": "0xD1BD2D01",
+      "prop_model_mm3_64": "0xAA1721B2069618CA"
+    },
+    {
+      "bit": 23,
+      "id": "torso_special",
+      "region": "torso",
+      "side": "center",
+      "root_bone": "SKEL_Spine2",
+      "parent_cut_bone": "SKEL_Pelvis",
+      "prop_model": "vd_stump_cap_bone",
+      "block_hash": null,
+      "mass_kg": 18.0,
+      "ejection_speed": 2.0,
+      "parent_bit": null,
+      "note": "Torso/pelvis split / gore flag 0x800000",
+      "root_bone_tag": "0xF242374F",
+      "parent_cut_bone_tag": "0x8133DE19",
+      "prop_model_mm3_64": "0x5E3B47C8128CEAA4"
+    }
+  ],
+  "skeleton_bones": [
+    {
+      "name": "SKEL_ROOT",
+      "tag_joaat": "0x6686685C",
+      "parent": null,
+      "region": "root"
+    },
+    {
+      "name": "SKEL_Pelvis",
+      "tag_joaat": "0x8133DE19",
+      "parent": "SKEL_ROOT",
+      "region": "pelvis"
+    },
+    {
+      "name": "SKEL_Spine_Root",
+      "tag_joaat": "0x9E0FB7AF",
+      "parent": "SKEL_Pelvis",
+      "region": "torso"
+    },
+    {
+      "name": "SKEL_Spine0",
+      "tag_joaat": "0x41E5D6A1",
+      "parent": "SKEL_Spine_Root",
+      "region": "torso"
+    },
+    {
+      "name": "SKEL_Spine1",
+      "tag_joaat": "0xE07293B0",
+      "parent": "SKEL_Spine0",
+      "region": "torso"
+    },
+    {
+      "name": "SKEL_Spine2",
+      "tag_joaat": "0xF242374F",
+      "parent": "SKEL_Spine1",
+      "region": "torso"
+    },
+    {
+      "name": "SKEL_Spine3",
+      "tag_joaat": "0x2B3FA955",
+      "parent": "SKEL_Spine2",
+      "region": "torso"
+    },
+    {
+      "name": "SKEL_Neck_1",
+      "tag_joaat": "0x912C4DB2",
+      "parent": "SKEL_Spine3",
+      "region": "head"
+    },
+    {
+      "name": "SKEL_Neck_2",
+      "tag_joaat": "0x9ABA60CE",
+      "parent": "SKEL_Neck_1",
+      "region": "head"
+    },
+    {
+      "name": "SKEL_Head",
+      "tag_joaat": "0x34C53E77",
+      "parent": "SKEL_Neck_2",
+      "region": "head"
+    },
+    {
+      "name": "SKEL_L_Clavicle",
+      "tag_joaat": "0xFB61FBB5",
+      "parent": "SKEL_Spine3",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_UpperArm",
+      "tag_joaat": "0x3363E579",
+      "parent": "SKEL_L_Clavicle",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Forearm",
+      "tag_joaat": "0x052EA8FA",
+      "parent": "SKEL_L_UpperArm",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Hand",
+      "tag_joaat": "0xA49BBD43",
+      "parent": "SKEL_L_Forearm",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger00",
+      "tag_joaat": "0xDCDEB1D9",
+      "parent": "SKEL_L_Hand",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger01",
+      "tag_joaat": "0xCB058E27",
+      "parent": "SKEL_L_Finger00",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger02",
+      "tag_joaat": "0x369B6551",
+      "parent": "SKEL_L_Finger01",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger10",
+      "tag_joaat": "0x089A8C20",
+      "parent": "SKEL_L_Hand",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger11",
+      "tag_joaat": "0x19E22EAB",
+      "parent": "SKEL_L_Finger10",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger12",
+      "tag_joaat": "0x05280537",
+      "parent": "SKEL_L_Finger11",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger20",
+      "tag_joaat": "0x9869AA6C",
+      "parent": "SKEL_L_Hand",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger21",
+      "tag_joaat": "0x8EA496E2",
+      "parent": "SKEL_L_Finger20",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger22",
+      "tag_joaat": "0x9643261B",
+      "parent": "SKEL_L_Finger21",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger30",
+      "tag_joaat": "0x98072D43",
+      "parent": "SKEL_L_Hand",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger31",
+      "tag_joaat": "0x866389FC",
+      "parent": "SKEL_L_Finger30",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger32",
+      "tag_joaat": "0x4A5811E6",
+      "parent": "SKEL_L_Finger31",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger40",
+      "tag_joaat": "0x3AB77135",
+      "parent": "SKEL_L_Hand",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger41",
+      "tag_joaat": "0x297A4EBB",
+      "parent": "SKEL_L_Finger40",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_L_Finger42",
+      "tag_joaat": "0xD69A28FC",
+      "parent": "SKEL_L_Finger41",
+      "region": "left_arm"
+    },
+    {
+      "name": "SKEL_R_Clavicle",
+      "tag_joaat": "0xB13045DC",
+      "parent": "SKEL_Spine3",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_UpperArm",
+      "tag_joaat": "0x0295D8F8",
+      "parent": "SKEL_R_Clavicle",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Forearm",
+      "tag_joaat": "0xB409B89D",
+      "parent": "SKEL_R_UpperArm",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Hand",
+      "tag_joaat": "0xB35ABA83",
+      "parent": "SKEL_R_Forearm",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger00",
+      "tag_joaat": "0xD70D3104",
+      "parent": "SKEL_R_Hand",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger01",
+      "tag_joaat": "0xF3D56A94",
+      "parent": "SKEL_R_Finger00",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger02",
+      "tag_joaat": "0xE1974618",
+      "parent": "SKEL_R_Finger01",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger10",
+      "tag_joaat": "0x74A5E8AF",
+      "parent": "SKEL_R_Hand",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger11",
+      "tag_joaat": "0x664F4C02",
+      "parent": "SKEL_R_Finger10",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger12",
+      "tag_joaat": "0x48509005",
+      "parent": "SKEL_R_Finger11",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger20",
+      "tag_joaat": "0x20103C31",
+      "parent": "SKEL_R_Hand",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger21",
+      "tag_joaat": "0xF60D682C",
+      "parent": "SKEL_R_Finger20",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger22",
+      "tag_joaat": "0xC8638CD9",
+      "parent": "SKEL_R_Finger21",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger30",
+      "tag_joaat": "0xB5A06CFF",
+      "parent": "SKEL_R_Hand",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger31",
+      "tag_joaat": "0xBFA6810B",
+      "parent": "SKEL_R_Finger30",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger32",
+      "tag_joaat": "0xD21B25F4",
+      "parent": "SKEL_R_Finger31",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger40",
+      "tag_joaat": "0xD2B32788",
+      "parent": "SKEL_R_Hand",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger41",
+      "tag_joaat": "0xBD22FC68",
+      "parent": "SKEL_R_Finger40",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_R_Finger42",
+      "tag_joaat": "0x8B5518CD",
+      "parent": "SKEL_R_Finger41",
+      "region": "right_arm"
+    },
+    {
+      "name": "SKEL_L_Thigh",
+      "tag_joaat": "0x3314F242",
+      "parent": "SKEL_Pelvis",
+      "region": "left_leg"
+    },
+    {
+      "name": "SKEL_L_Calf",
+      "tag_joaat": "0xAF6F89C0",
+      "parent": "SKEL_L_Thigh",
+      "region": "left_leg"
+    },
+    {
+      "name": "SKEL_L_Foot",
+      "tag_joaat": "0x3EC3BB37",
+      "parent": "SKEL_L_Calf",
+      "region": "left_leg"
+    },
+    {
+      "name": "SKEL_L_Toe0",
+      "tag_joaat": "0x7E92B994",
+      "parent": "SKEL_L_Foot",
+      "region": "left_leg"
+    },
+    {
+      "name": "SKEL_R_Thigh",
+      "tag_joaat": "0x364E7F26",
+      "parent": "SKEL_Pelvis",
+      "region": "right_leg"
+    },
+    {
+      "name": "SKEL_R_Calf",
+      "tag_joaat": "0xD1BD2D01",
+      "parent": "SKEL_R_Thigh",
+      "region": "right_leg"
+    },
+    {
+      "name": "SKEL_R_Foot",
+      "tag_joaat": "0xAFCE3373",
+      "parent": "SKEL_R_Calf",
+      "region": "right_leg"
+    },
+    {
+      "name": "SKEL_R_Toe0",
+      "tag_joaat": "0xC5AE0503",
+      "parent": "SKEL_R_Foot",
+      "region": "right_leg"
+    },
+    {
+      "name": "BM_Stomach",
+      "tag_joaat": "0xE8556444",
+      "parent": "SKEL_Spine0",
+      "region": "morph_body"
+    },
+    {
+      "name": "BM_L_Thigh",
+      "tag_joaat": "0xC8C48A54",
+      "parent": "SKEL_L_Thigh",
+      "region": "morph_body"
+    },
+    {
+      "name": "BM_R_Thigh",
+      "tag_joaat": "0x8C7B2AD1",
+      "parent": "SKEL_R_Thigh",
+      "region": "morph_body"
+    },
+    {
+      "name": "BM_L_Calf",
+      "tag_joaat": "0x4DA2EA0D",
+      "parent": "SKEL_L_Calf",
+      "region": "morph_body"
+    },
+    {
+      "name": "BM_R_Calf",
+      "tag_joaat": "0x3F7BE8FD",
+      "parent": "SKEL_R_Calf",
+      "region": "morph_body"
+    },
+    {
+      "name": "MH_C_Penis",
+      "tag_joaat": "0x795B98BC",
+      "parent": "SKEL_Pelvis",
+      "region": "anatomy_male"
+    },
+    {
+      "name": "MH_C_PenisHead",
+      "tag_joaat": "0x1465A28F",
+      "parent": "MH_C_Penis",
+      "region": "anatomy_male"
+    },
+    {
+      "name": "MH_C_Scrotum",
+      "tag_joaat": "0x1C712675",
+      "parent": "SKEL_Pelvis",
+      "region": "anatomy_male"
+    }
+  ],
+  "appearance_cloning_natives": {
+    "MISC::_REQUEST_OUTFIT_COLLECTION": "0xF3C87E2F9F2FF6B1",
+    "MISC::_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION": "0xC4A66B60B1AB2291",
+    "MISC::_COPY_PED_OUTFIT_TO_COLLECTION": "0xB50C7619AE6B8700",
+    "MISC::_RELEASE_OUTFIT_COLLECTION": "0x8D7FC24751107432",
+    "PED::_CREATE_PED_OUTFIT": "0xC3A8018F37C83A00",
+    "PED::_CLONE_PED_ASYNC": "0x8028290CFD9E5C58",
+    "PED::_CLONE_PED_ALT_ASYNC": "0xF6BF758C39719D5A"
+  }
+}

@@ -1,0 +1,30 @@
+# Build & compiler intermediates
+build/
+*.o
+*.obj
+!assets/3d/obj/*.obj
+*.blend1
+*.exp
+*.lib
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.zip
+!dist/.gitkeep
+
+# Game files, dumps, logs, and personal paths (NEVER commit)
+*.rpf
+*.xvd
+*.bin
+*.dmp
+*.mdmp
+*.log
+*.bak
+game_scarlett_master.exe
+.cache/
+.vs/
+.vscode/
+*.user
+Thumbs.db
+.DS_Store

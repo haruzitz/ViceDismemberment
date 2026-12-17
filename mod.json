@@ -1,0 +1,24 @@
+{
+  "schema": "haru.mod.v1",
+  "id": "vice-dismemberment",
+  "name": "ViceDismemberment — Physical Gore & Anatomy SDK",
+  "version": "1.0.0",
+  "author": "haruzitz",
+  "target_build": "1.0.2.1",
+  "description": "Real physical dismemberment mod & open-source NPC anatomy/bone SDK for GTA VI (1.0.2.1). Spawns persistent severed limbs on the ground with inverse crSkeleton masking, Blender 3D limb models, blood physics, and C-ABI/Luau APIs for weapon & gore modders.",
+  "homepage": "https://github.com/haruzitz/ViceDismemberment",
+  "license": "MIT",
+  "requires": ["vise"],
+  "payload_root": "bin",
+  "files": [
+    "plugins/ViceDismemberment.asi",
+    "plugins/ViceDismemberment.ini",
+    "plugins/ViceDismemberment/weapon_profiles.json",
+    "plugins/ViceDismemberment/anatomy_gtavi_1021.json",
+    "scripts/vice_dismemberment.luau",
+    "scripts/lib/vice_dismember_sdk.luau",
+    "scripts/lib/vice_dismember_profiles.luau",
+    "mods/stream/vice_dismemberment/vd_limbs.ztyp.xml",
+    "mods/stream/vice_dismemberment/vd_limb_hashes.json"
+  ]
+}
