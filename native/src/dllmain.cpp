@@ -2,6 +2,7 @@
 #include "vice_dismember_api.h"
 #include "config.h"
 #include "dismember_hook.h"
+#include "limb_spawner.h"
 #include "rva_1021.h"
 #include "skeleton_mask.h"
 
@@ -33,15 +34,86 @@ void BuildSiblingPath(HMODULE mod, const char* filename, char* out_buf, size_t o
     snprintf(out_buf, out_cap, "%s", filename);
 }
 
-bool ValidateTargetImage(uintptr_t base) {
-    if (!base) return false;
-    auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+bool IsPageReadableProtect(DWORD protect) {
+    if (protect & (PAGE_GUARD | PAGE_NOACCESS)) return false;
+    const DWORD base_prot = protect & 0xFFu;
+    return base_prot == PAGE_READONLY ||
+           base_prot == PAGE_READWRITE ||
+           base_prot == PAGE_WRITECOPY ||
+           base_prot == PAGE_EXECUTE_READ ||
+           base_prot == PAGE_EXECUTE_READWRITE ||
+           base_prot == PAGE_EXECUTE_WRITECOPY;
+}
+
+bool ValidateTargetImage(uintptr_t base, size_t max_header_bytes) {
+    if (!base || max_header_bytes < sizeof(IMAGE_DOS_HEADER)) return false;
+    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
     if (dos->e_magic != IMAGE_DOS_SIGNATURE) return false;
-    auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + dos->e_lfanew);
+    if (dos->e_lfanew <= 0 || static_cast<size_t>(dos->e_lfanew) + sizeof(IMAGE_NT_HEADERS64) > max_header_bytes) {
+        return false;
+    }
+    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + dos->e_lfanew);
     if (nt->Signature != IMAGE_NT_SIGNATURE) return false;
     if (nt->FileHeader.TimeDateStamp != vd::rva::TARGET_COFF_TIMESTAMP) return false;
     if (nt->OptionalHeader.SizeOfImage != vd::rva::TARGET_IMAGE_SIZE) return false;
     return true;
+}
+
+uintptr_t FindGameImageBase() {
+    // 1. Prefer ViceHook's own mapped game base when present
+    if (HMODULE vh = GetModuleHandleA("ViceHook.dll")) {
+        using GetGameBaseFn = void* (*)();
+        auto fn = reinterpret_cast<GetGameBaseFn>(GetProcAddress(vh, "getGameBase"));
+        if (fn) {
+            uintptr_t cand = reinterpret_cast<uintptr_t>(fn());
+            MEMORY_BASIC_INFORMATION mbi{};
+            if (cand && VirtualQuery(reinterpret_cast<LPCVOID>(cand), &mbi, sizeof(mbi)) &&
+                mbi.State == MEM_COMMIT && IsPageReadableProtect(mbi.Protect) &&
+                ValidateTargetImage(cand, mbi.RegionSize)) {
+                return cand;
+            }
+        }
+    }
+
+    // 2. Direct module lookup (when hosted natively or mapped as module)
+    const char* module_names[2] = { "game_scarlett_master.exe", nullptr };
+    for (int i = 0; i < 2; ++i) {
+        if (HMODULE mod = GetModuleHandleA(module_names[i])) {
+            uintptr_t cand = reinterpret_cast<uintptr_t>(mod);
+            MEMORY_BASIC_INFORMATION mbi{};
+            if (cand && VirtualQuery(reinterpret_cast<LPCVOID>(cand), &mbi, sizeof(mbi)) &&
+                mbi.State == MEM_COMMIT && IsPageReadableProtect(mbi.Protect) &&
+                ValidateTargetImage(cand, mbi.RegionSize)) {
+                return cand;
+            }
+        }
+    }
+
+    // 3. Safe VirtualQuery scan across runner-mapped PE images (Victory / Clancy / Kelvaroq / VODKA)
+    SYSTEM_INFO si{};
+    GetSystemInfo(&si);
+    uintptr_t cur = reinterpret_cast<uintptr_t>(si.lpMinimumApplicationAddress);
+    const uintptr_t max_addr = reinterpret_cast<uintptr_t>(si.lpMaximumApplicationAddress);
+
+    while (cur < max_addr) {
+        MEMORY_BASIC_INFORMATION mbi{};
+        if (VirtualQuery(reinterpret_cast<LPCVOID>(cur), &mbi, sizeof(mbi)) == 0) {
+            break;
+        }
+        const uintptr_t region_base = reinterpret_cast<uintptr_t>(mbi.BaseAddress);
+        const size_t region_size = mbi.RegionSize;
+        if (region_size == 0) break;
+
+        if (mbi.State == MEM_COMMIT && IsPageReadableProtect(mbi.Protect) && region_size >= 0x1000) {
+            if (ValidateTargetImage(region_base, region_size)) {
+                return region_base;
+            }
+        }
+
+        if (region_base + region_size <= cur) break;
+        cur = region_base + region_size;
+    }
+    return 0;
 }
 
 DWORD WINAPI InitWorkerThread(LPVOID) {
@@ -51,20 +123,18 @@ DWORD WINAPI InitWorkerThread(LPVOID) {
     BuildSiblingPath(g_self_module, "ViceDismemberment.ini", ini_path, sizeof(ini_path));
 
     vd::LogInit(log_path);
-    vd::LogInfo("ViceDismemberment v1.0.0 initializing...");
+    vd::LogInfo("ViceDismemberment v1.1.0 initializing...");
 
     vd::PluginConfig cfg{};
     vd::LoadPluginConfig(ini_path, &cfg);
-    vd::LogInfo("Config: enabled=%d mode=%d preserve_appearance=%d max_limbs=%u lifetime=%us impulse=%.2f",
+    vd::LogInfo("Config: enabled=%d mode=%d preserve_appearance=%d max_limbs=%u lifetime=%us impulse=%.2f test_vk=0x%02X",
         cfg.enabled, static_cast<int>(cfg.mode), cfg.preserve_original_appearance,
-        cfg.max_active_limbs, cfg.limb_lifetime_sec, cfg.impulse_scale);
+        cfg.max_active_limbs, cfg.limb_lifetime_sec, cfg.impulse_scale, cfg.test_sever_vk);
 
     uintptr_t game_base = 0;
     for (int attempt = 0; attempt < 120 && !g_shutting_down; ++attempt) {
-        HMODULE exe_mod = GetModuleHandleA(nullptr);
-        uintptr_t cand = reinterpret_cast<uintptr_t>(exe_mod);
-        if (ValidateTargetImage(cand)) {
-            game_base = cand;
+        game_base = FindGameImageBase();
+        if (game_base) {
             break;
         }
         Sleep(250);
@@ -79,6 +149,7 @@ DWORD WINAPI InitWorkerThread(LPVOID) {
     if (!vd::InstallAllHooks(game_base, cfg)) {
         vd::LogInfo("WARNING: One or more hooks could not be verified; check prologue/build version.");
     } else {
+        vd::InitLimbSpawner(g_self_module, game_base, cfg);
         vd::LogInfo("ViceDismemberment ready (base=0x%llX).", static_cast<unsigned long long>(game_base));
     }
     return 0;
@@ -162,6 +233,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID) {
         g_init_thread = CreateThread(nullptr, 0, InitWorkerThread, nullptr, 0, nullptr);
     } else if (ul_reason_for_call == DLL_PROCESS_DETACH) {
         InterlockedExchange(&g_shutting_down, 1);
+        vd::ShutdownLimbSpawner();
         vd::UninstallAllHooks();
         vd::LogInfo("ViceDismemberment unloaded cleanly.");
         vd::LogShutdown();

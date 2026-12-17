@@ -41,7 +41,7 @@ $CommonSrc = @(
 )
 
 & $Zig c++ -target x86_64-windows-gnu -std=c++17 -O2 -shared -fno-exceptions -fno-rtti `
-    "-I$Inc1" "-I$Inc2" @CommonSrc (Join-Path $Root "native\src\dllmain.cpp") `
+    "-I$Inc1" "-I$Inc2" @CommonSrc (Join-Path $Root "native\src\limb_spawner.cpp") (Join-Path $Root "native\src\dllmain.cpp") `
     -o (Join-Path $Root "build\ViceDismemberment.dll")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Copy-Item -Force (Join-Path $Root "build\ViceDismemberment.dll") (Join-Path $Root "src\bin\plugins\ViceDismemberment.asi")

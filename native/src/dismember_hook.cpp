@@ -19,24 +19,22 @@ PluginConfig g_cfg{};
 DetourHook g_hook_dismember{};
 DetourHook g_hook_pose_fused{};
 DetourHook g_hook_skel_update{};
-DetourHook g_hook_script_tick{};
 
 using DismemberExecFn  = uint8_t (__fastcall*)(void* mgr, rva::CDismembermentRequest* req);
 using PoseFusedFn      = void    (__fastcall*)(void* skel, void* a2, void* a3);
 using SkelUpdateFn     = void    (__fastcall*)(void* skel);
-using ScriptTickFn     = void    (__fastcall*)(void* a1, void* a2, void* a3, void* a4);
 
 using DismemberCtorFn  = void*   (__fastcall*)(rva::CDismembermentRequest* req);
 using DismemberSetFn   = void    (__fastcall*)(rva::CDismembermentRequest* req, uint32_t bit);
 using GetEntitySkelFn  = void*   (__fastcall*)(void* entity);
 using GetBoneIdxFn     = uint8_t (__fastcall*)(void* skel, uint32_t tag, int32_t* out_idx);
 using GetGlobalMtxFn   = void    (__fastcall*)(void* skel, float* out_pos_vec4, int32_t bone_idx);
-using EntityToRefFn    = void    (__fastcall*)(void* entity, uint32_t* out_ref, int mode);
+using EntityToRefFn    = void    (__fastcall*)(void* entity, void* out_ref16, int mode);
+using HandleToPedFn    = void*   (__fastcall*)(const void* ref16);
 
 DismemberExecFn g_orig_dismember  = nullptr;
 PoseFusedFn     g_orig_pose_fused = nullptr;
 SkelUpdateFn    g_orig_skel_upd   = nullptr;
-ScriptTickFn    g_orig_script_tick = nullptr;
 
 // Thread-safe event ring buffer
 constexpr uint32_t EVENT_RING_CAP = 128;
@@ -72,6 +70,31 @@ void* ResolvePedFromPool(uint32_t ref) {
     uint32_t stride = *reinterpret_cast<const uint32_t*>(pool + 0x08);
     if (!base_ptr || !stride) return nullptr;
     return const_cast<uint8_t*>(base_ptr + static_cast<uint64_t>(idx) * stride);
+}
+
+bool PedPtrToPoolRef(void* ped_ptr, uint32_t* out_ref) {
+    if (!g_game_base || !ped_ptr || !out_ref) return false;
+    const uint8_t* pool = *reinterpret_cast<const uint8_t* const*>(g_game_base + rva::G_PED_POOL);
+    if (!pool) return false;
+
+    const uint8_t* base_ptr   = *reinterpret_cast<const uint8_t* const*>(pool + 0x00);
+    uint32_t stride           = *reinterpret_cast<const uint32_t*>(pool + 0x08);
+    uint32_t capacity         = *reinterpret_cast<const uint32_t*>(pool + 0x0C);
+    const uint32_t* flags_arr = *reinterpret_cast<const uint32_t* const*>(pool + 0x28);
+    uint32_t mask             = *reinterpret_cast<const uint32_t*>(pool + 0x30);
+    if (!base_ptr || !stride || !flags_arr) return false;
+
+    const uint8_t* p = reinterpret_cast<const uint8_t*>(ped_ptr);
+    if (p < base_ptr) return false;
+    uint64_t offset = static_cast<uint64_t>(p - base_ptr);
+    if (offset % stride != 0) return false;
+    uint64_t idx = offset / stride;
+    if (idx >= capacity || idx >= 0x1FFFFu) return false;
+
+    uint32_t flags = flags_arr[idx];
+    if ((~flags & mask) != 0) return false;
+    *out_ref = static_cast<uint32_t>(idx) | (flags & 0x7FE0000u);
+    return true;
 }
 
 bool TryGetPedBoneWorldPos(void* ped_ptr, uint32_t bone_tag, vd_vec3_t* out_pos) {
@@ -188,12 +211,6 @@ void __fastcall DetourSkeletonUpdate(void* skel) {
     }
 }
 
-void __fastcall DetourScriptTick(void* a1, void* a2, void* a3, void* a4) {
-    if (g_orig_script_tick) {
-        g_orig_script_tick(a1, a2, a3, a4);
-    }
-}
-
 } // namespace
 
 bool InstallAllHooks(uintptr_t game_base, const PluginConfig& cfg) {
@@ -222,24 +239,15 @@ bool InstallAllHooks(uintptr_t game_base, const PluginConfig& cfg) {
         &g_hook_skel_update,
         reinterpret_cast<void**>(&g_orig_skel_upd));
 
-    bool ok4 = InstallChainedDetour(
-        game_base + rva::SCRIPT_TICK,
-        rva::PROLOGUE_SCRIPT_TICK,
-        reinterpret_cast<void*>(&DetourScriptTick),
-        &g_hook_script_tick,
-        reinterpret_cast<void**>(&g_orig_script_tick));
-
-    LogInfo("Hooks installed: DismemberExec=%d (chain=%d) PoseFused=%d (chain=%d) SkelUpd=%d (chain=%d) ScriptTick=%d (chain=%d)",
+    LogInfo("Hooks installed: DismemberExec=%d (chain=%d) PoseFused=%d (chain=%d) SkelUpd=%d (chain=%d)",
         ok1, g_hook_dismember.chained_e9,
         ok2, g_hook_pose_fused.chained_e9,
-        ok3, g_hook_skel_update.chained_e9,
-        ok4, g_hook_script_tick.chained_e9);
+        ok3, g_hook_skel_update.chained_e9);
 
     return ok1 && ok2 && ok3;
 }
 
 void UninstallAllHooks() {
-    RemoveDetour(&g_hook_script_tick);
     RemoveDetour(&g_hook_skel_update);
     RemoveDetour(&g_hook_pose_fused);
     RemoveDetour(&g_hook_dismember);
@@ -321,14 +329,13 @@ int TriggerDismemberment(
 
     auto ctor      = reinterpret_cast<DismemberCtorFn>(g_game_base + rva::DISMEMBER_REQ_CTOR);
     auto set_bit   = reinterpret_cast<DismemberSetFn>(g_game_base + rva::DISMEMBER_SET_BIT);
-    auto to_ref16  = reinterpret_cast<EntityToRefFn>(g_game_base + rva::ENTITY_TO_REF16);
-    auto exec_fn   = g_orig_dismember
-        ? g_orig_dismember
-        : reinterpret_cast<DismemberExecFn>(g_game_base + rva::DISMEMBERMENT_EXECUTE);
 
     uint32_t ped_ref = 0x1FFFFu;
-    to_ref16(ped_ptr, &ped_ref, 2);
-    if (ped_ref == 0x1FFFFu) return 0;
+    if (!PedPtrToPoolRef(ped_ptr, &ped_ref) || ped_ref == 0x1FFFFu) {
+        LogInfo("TriggerDismemberment: could not map ped=0x%llX to pool ref.",
+            static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(ped_ptr)));
+        return 0;
+    }
 
     alignas(16) rva::CDismembermentRequest req{};
     ctor(&req);
@@ -369,7 +376,29 @@ int RegisterLimbCarrierImpl(uint64_t ped_ptr, uint32_t part_bit, uint32_t root_b
     int32_t bone_idx = -1;
     if (!get_idx(skel, tag, &bone_idx) || bone_idx < 0) return 0;
 
-    return RegisterCarrier(ped_ptr, skel, part_bit, tag, bone_idx, GetTickCount64());
+    int res = RegisterCarrier(ped_ptr, skel, part_bit, tag, bone_idx, GetTickCount64());
+    if (res) {
+        LogInfo("Carrier registered: ped=0x%llX skel=0x%llX bit=%u root_idx=%d",
+            static_cast<unsigned long long>(ped_ptr),
+            static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(skel)),
+            part_bit, bone_idx);
+    }
+    return res;
+}
+
+void* ResolveHandleToPed(const void* ref16) {
+    if (!g_game_base || !ref16) return nullptr;
+    auto fn = reinterpret_cast<HandleToPedFn>(g_game_base + rva::HANDLE_TO_PED);
+    return fn(ref16);
+}
+
+bool ConvertPedPtrToRef16(void* ped_ptr, uint64_t out_ref[2]) {
+    if (!g_game_base || !ped_ptr || !out_ref) return false;
+    out_ref[0] = 0;
+    out_ref[1] = 0;
+    auto to_ref16 = reinterpret_cast<EntityToRefFn>(g_game_base + rva::ENTITY_TO_REF16);
+    to_ref16(ped_ptr, out_ref, 2);
+    return (out_ref[0] != 0 || out_ref[1] != 0);
 }
 
 } // namespace vd

@@ -32,7 +32,8 @@ constexpr uint32_t CRSKELETON_GET_GLOBAL_MTX   = 0x04FB4F10u;
 // Entity / pool / script loop
 constexpr uint32_t ENTITY_TO_REF16             = 0x002A6520u;
 constexpr uint32_t HANDLE_TO_ENTITY            = 0x05310CD0u;
-constexpr uint32_t SCRIPT_TICK                 = 0x03DE2550u;
+constexpr uint32_t HANDLE_TO_PED               = 0x0526E340u;
+constexpr uint32_t SCRIPT_TICK                 = 0x03DE2550u; // Reference only (hooked by VISE)
 
 // Appearance & outfit cloning internals
 constexpr uint32_t COPY_APPEARANCE_TO_OUTFIT   = 0x03EB83C0u;

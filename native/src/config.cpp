@@ -18,6 +18,47 @@ FILE*   g_log_fp   = nullptr;
 bool StrEqI(const char* a, const char* b) {
     return _stricmp(a, b) == 0;
 }
+
+uint32_t ParseKeyCode(const char* s, uint32_t def) {
+    if (!s || !s[0]) return def;
+    if (StrEqI(s, "INSERT") || StrEqI(s, "INS"))          return VK_INSERT;
+    if (StrEqI(s, "DELETE") || StrEqI(s, "DEL"))          return VK_DELETE;
+    if (StrEqI(s, "END"))                                 return VK_END;
+    if (StrEqI(s, "HOME"))                                return VK_HOME;
+    if (StrEqI(s, "PGUP") || StrEqI(s, "PAGEUP"))         return VK_PRIOR;
+    if (StrEqI(s, "PGDN") || StrEqI(s, "PAGEDOWN"))       return VK_NEXT;
+    if (StrEqI(s, "F1"))  return VK_F1;
+    if (StrEqI(s, "F2"))  return VK_F2;
+    if (StrEqI(s, "F3"))  return VK_F3;
+    if (StrEqI(s, "F4"))  return VK_F4;
+    if (StrEqI(s, "F5"))  return VK_F5;
+    if (StrEqI(s, "F6"))  return VK_F6;
+    if (StrEqI(s, "F7"))  return VK_F7;
+    if (StrEqI(s, "F8"))  return VK_F8;
+    if (StrEqI(s, "F9"))  return VK_F9;
+    if (StrEqI(s, "F10")) return VK_F10;
+    if (StrEqI(s, "F11")) return VK_F11;
+    if (StrEqI(s, "F12")) return VK_F12;
+    if (StrEqI(s, "NUMPAD0")) return VK_NUMPAD0;
+    if (StrEqI(s, "NUMPAD1")) return VK_NUMPAD1;
+    if (StrEqI(s, "NUMPAD2")) return VK_NUMPAD2;
+    if (StrEqI(s, "NUMPAD3")) return VK_NUMPAD3;
+    if (StrEqI(s, "NUMPAD4")) return VK_NUMPAD4;
+    if (StrEqI(s, "NUMPAD5")) return VK_NUMPAD5;
+    if (StrEqI(s, "NUMPAD6")) return VK_NUMPAD6;
+    if (StrEqI(s, "NUMPAD7")) return VK_NUMPAD7;
+    if (StrEqI(s, "NUMPAD8")) return VK_NUMPAD8;
+    if (StrEqI(s, "NUMPAD9")) return VK_NUMPAD9;
+    if (strlen(s) == 1) {
+        char c = s[0];
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) return static_cast<uint32_t>(c);
+    }
+    char* end = nullptr;
+    unsigned long v = strtoul(s, &end, 0);
+    if (end != s && v > 0 && v < 256) return static_cast<uint32_t>(v);
+    return def;
+}
 } // namespace
 
 void LogInit(const char* log_path) {
@@ -73,6 +114,15 @@ void LoadPluginConfig(const char* ini_path, PluginConfig* out_cfg) {
     out_cfg->ground_blood_pools           = get_bool("GroundBloodPools", true);
     out_cfg->bypass_clothing_block        = get_bool("BypassClothingBlock", false);
     out_cfg->debug_hotkeys                = get_bool("DebugHotkeys", true);
+
+    GetPrivateProfileStringA("ViceDismemberment", "TestSeverKey", "INSERT", buf, sizeof(buf), ini_path);
+    out_cfg->test_sever_vk = ParseKeyCode(buf, VK_INSERT);
+
+    GetPrivateProfileStringA("ViceDismemberment", "CycleZoneKey", "DELETE", buf, sizeof(buf), ini_path);
+    out_cfg->cycle_zone_vk = ParseKeyCode(buf, VK_DELETE);
+
+    GetPrivateProfileStringA("ViceDismemberment", "DumpAnatomyKey", "END", buf, sizeof(buf), ini_path);
+    out_cfg->dump_anatomy_vk = ParseKeyCode(buf, VK_END);
 
     GetPrivateProfileStringA("ViceDismemberment", "Mode", "OriginalNpcClone", buf, sizeof(buf), ini_path);
     if (StrEqI(buf, "PropLimb"))       out_cfg->mode = DetachMode::PropLimb;

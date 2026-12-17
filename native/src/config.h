@@ -22,6 +22,9 @@ struct PluginConfig {
     bool       ground_blood_pools         = true;
     bool       bypass_clothing_block      = false;
     bool       debug_hotkeys              = true;
+    uint32_t   test_sever_vk              = 0x2Du; // VK_INSERT
+    uint32_t   cycle_zone_vk              = 0x2Eu; // VK_DELETE
+    uint32_t   dump_anatomy_vk            = 0x23u; // VK_END
 };
 
 void LoadPluginConfig(const char* ini_path, PluginConfig* out_cfg);

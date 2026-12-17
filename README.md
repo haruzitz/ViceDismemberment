@@ -46,7 +46,7 @@ ViceDismemberment/
 │   │   ├── ViceDismemberment.asi          # Binário x64 compilado (zero dependências externas)
 │   │   └── ViceDismemberment.ini          # Configuração de modo, limite de membros, física e sangue
 │   ├── scripts/
-│   │   ├── vice_dismemberment.luau        # Script VISE (Script Thread: lifecycle, eventos, hotkey F9/Shift+F9)
+│   │   ├── vice_dismemberment.luau        # Script VISE (Script Thread: lifecycle e barramento de eventos)
 │   │   ├── lib/vice_dismember_sdk.luau    # SDK Luau para criadores de mods de gore e armas
 │   │   ├── lib/vice_dismember_profiles.luau
 │   │   └── examples/example_katana_gore.luau
@@ -68,9 +68,10 @@ ViceDismemberment/
 
 1. Baixe ou gere `dist/ViceDismemberment-v1.0.0-SixApples.zip` executando `.\build.ps1`.
 2. No **HaruLauncher / Six Apples**, vá em **Meus mods** → importe o `.zip` (ou copie `src/bin/` para `bin/` da build com VISE).
-3. Inicie o jogo normalmente. Atalho opcional de teste in-game (configurável em `ViceDismemberment.ini`):
-   - `F9`: testa desmembramento do antebraço esquerdo no NPC mais próximo.
-   - `Shift + F9`: registra no `vise.log` os índices e coordenadas reais dos ossos do NPC.
+3. Inicie o jogo normalmente. Em combate real (escopeta, sniper, explosões, etc.) os membros já decepam e caem automaticamente no chão. Atalhos opcionais de teste in-game (configuráveis em `ViceDismemberment.ini`):
+   - `Insert`: decepa o membro selecionado no NPC humano em que você estiver mirando (ou no mais próximo em até 12 m).
+   - `Delete`: alterna qual membro será testado no próximo `Insert` (`l_forearm`, `r_forearm`, `head_decap`, `l_calf`, `r_calf`, etc.).
+   - `End`: gera `plugins/ViceDismemberment_anatomy_live.json` com o dump ao vivo da tabela de desmembramento.
 
 ---
 

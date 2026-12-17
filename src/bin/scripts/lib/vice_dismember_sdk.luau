@@ -124,23 +124,10 @@ function SDK.attach_arterial_blood(entity: string, bone_idx: number)
 end
 
 local function find_spawned_ped_near(x: number, y: number, z: number, exclude: { [string]: boolean }): string?
-    local ok, ped = pcall(
-        vise.native.call,
-        "PED::GET_CLOSEST_PED",
-        "v3,f32,b,b,b,b,i32->h",
-        x,
-        y,
-        z,
-        2.5,
-        true,
-        true,
-        false,
-        false,
-        -1
-    )
-    if ok and valid_handle(ped) and not exclude[ped :: string] then
-        return ped :: string
-    end
+    -- Automatic combat/hotkey spawning & inverse crSkeleton masking are handled natively by ViceDismemberment.asi.
+    -- Guarded against invalid PED::GET_CLOSEST_PED out-pointer usage inside sandboxed Luau.
+    local _ = x + y + z
+    local _ex = exclude
     return nil
 end
 

@@ -28,4 +28,7 @@ int  TriggerDismemberment(
 
 int  RegisterLimbCarrierImpl(uint64_t ped_ptr, uint32_t part_bit, uint32_t root_bone_tag);
 
+void* ResolveHandleToPed(const void* ref16);
+bool  ConvertPedPtrToRef16(void* ped_ptr, uint64_t out_ref[2]);
+
 } // namespace vd
